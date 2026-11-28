@@ -1,4 +1,4 @@
-const CACHE = 'survei-lapangan-v27';
+const CACHE = 'survei-lapangan-v28';
 const FILES = [
   './',
   './index.html',
@@ -6,7 +6,7 @@ const FILES = [
   './air.html',
   './logo.png',
   './mobile-home.css',
-  './mobile-adapter.css',
+  './mobile-adapter.css?v=12',
   './mobile-adapter.js',
   './cloud-sync.css',
   './cloud-sync.js',
