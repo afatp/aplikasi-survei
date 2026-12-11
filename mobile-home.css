@@ -14,7 +14,6 @@
  .logo small{display:none}
  .logo .mark{width:32px;height:32px;min-width:32px;border-radius:8px}
  .header-actions{display:flex;align-items:center;gap:5px;flex:0 0 auto}
- .header-actions .pwa-install-badge-btn{padding:5px 8px;font-size:11px}
  .header-actions .cloud-sync-badge{padding:5px 8px;font-size:11px}
  .header-actions .cloud-sync-badge span.cloud-badge-label{font-size:11px}
  .header-actions .web-status-pill, header .pill{padding:4px 8px;font-size:10px}
@@ -22,7 +21,6 @@
  .eyebrow{font-size:10px;letter-spacing:1.2px}
  .hero{gap:12px;margin-bottom:32px}
  h1{font-size:clamp(30px,8vw,44px);letter-spacing:-1.1px}
- .desc{font-size:13px;line-height:1.7}
  .badge{font-size:11px;padding:9px 12px}
  .section-title{gap:8px}
  .section-title span{font-size:10px;text-align:right}
@@ -33,7 +31,6 @@
  .card p{font-size:13px}
  .details{flex-wrap:wrap}
  .enter{padding-top:18px;margin-top:20px}
- .footer{font-size:11px;margin-top:23px;padding:14px}
 }
 @media screen and (max-width:350px){.container{padding-left:13px;padding-right:13px}.card{padding:19px 17px}header{padding:10px 12px}.logo small{font-size:8px}}
 @media (prefers-reduced-motion:reduce){.card{transition:none!important}}

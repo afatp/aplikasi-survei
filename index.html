@@ -108,14 +108,6 @@
       color: #386aca
     }
 
-    .desc {
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.75;
-      margin: 17px 0 0;
-      max-width: 620px
-    }
-
     .badge {
       border: 1px solid #dae6f8;
       padding: 11px 16px;
@@ -280,23 +272,6 @@
       background: #e1f7f8
     }
 
-    .footer {
-      margin-top: 35px;
-      background: #edf3fc;
-      border-radius: 14px;
-      padding: 15px 20px;
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      font-size: 12px;
-      color: #627795;
-      line-height: 1.5
-    }
-
-    .footer b {
-      color: #355d94
-    }
-
     @media(max-width:750px) {
       header {
         padding: 0 21px
@@ -348,7 +323,6 @@
   <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="stylesheet" href="mobile-home.css">
   <link rel="stylesheet" href="cloud-sync.css">
-  <link rel="stylesheet" href="pwa-install.css">
   <link rel="stylesheet" href="ai-assistant.css">
 </head>
 
@@ -359,9 +333,6 @@
       <div class="logo-text"><b>PT LABORATORINDO ALAM BESTARI</b><small>REKAMAN DATA PENGAMBILAN SAMPEL</small></div>
     </div>
     <div class="header-actions">
-      <button type="button" class="pwa-install-badge-btn" onclick="PwaInstall.promptInstall()" title="Pasang aplikasi di layar utama HP">
-        <span>📲 Pasang App</span>
-      </button>
       <button type="button" class="cloud-sync-badge" onclick="CloudSync.openModal()" title="Sinkronisasi Google Drive">
         <span class="cloud-pulse-dot"></span><span>☁️ Drive Sync</span>
       </button>
@@ -369,21 +340,10 @@
     </div>
   </header>
   <main class="container">
-    <div class="pwa-install-banner">
-      <div class="install-copy">
-        <div class="install-title">📲 Pasang Aplikasi Survei di Layar HP</div>
-        <div class="install-desc">Bisa dibuka langsung dari beranda HP seperti aplikasi resmi, hemat kuota & bisa bekerja offline.</div>
-      </div>
-      <button type="button" class="install-action-btn" onclick="PwaInstall.promptInstall()">
-        ⚡ Pasang Sekarang
-      </button>
-    </div>
     <div class="hero">
       <div>
         <p class="eyebrow">PRIVATE SYSTEM FIRDAUS IKRAM</p>
         <h1>Mulai survei<br><span>pilih jenis sampel.</span></h1>
-        <p class="desc">Satu sistem untuk mengisi formulir resmi pengambilan sampel udara ambien dan air. Data setiap
-          jenis survei disimpan secara terpisah di browser, siap dicetak sesuai format sumber.</p>
       </div>
       <div class="badge">2 formulir tersedia &nbsp; · &nbsp; Offline-First & Cloud Sync</div>
     </div>
@@ -407,12 +367,8 @@
         <div class="enter">Buka Form Air <span class="arrow">↗</span></div>
       </a>
     </div>
-    <div class="footer"><span style="font-size:22px">ⓘ</span>
-      <div><b>Bekerja offline dan otomatis tersinkron ke Google Drive saat online.</b> Gunakan tombol <a href="javascript:void(0)" onclick="CloudSync.openModal()" style="color:#1d4ed8;font-weight:750;text-decoration:underline;">☁️ Drive Sync</a> di atas untuk menghubungkan Google Drive Anda agar data survei dari HP langsung muncul di laptop.</div>
-    </div>
   </main>
   <script src="cloud-sync.js"></script>
-  <script src="pwa-install.js"></script>
   <script src="ai-assistant.js"></script>
   <script>
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
