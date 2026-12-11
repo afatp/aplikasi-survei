@@ -24,10 +24,6 @@
     return localStorage.getItem(STORAGE_KEY_WORKER) || '';
   }
 
-  function setWorkerUrl(url) {
-    localStorage.setItem(STORAGE_KEY_WORKER, url.trim().replace(/\/+$/, ''));
-  }
-
   // Create UI elements
   const fab = document.createElement('button');
   fab.type = 'button';
@@ -47,7 +43,7 @@
           <div class="ai-header-badge">✨</div>
           <div class="ai-header-title">
             <h3>Asisten AI Lapangan</h3>
-            <p>Didukung Google Gemini AI (100% Gratis & Realtime)</p>
+            <p>Didukung Google Gemini AI</p>
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
@@ -216,32 +212,21 @@
           </div>
         </div>
 
-        <!-- TAB 4: SETTINGS (API KEY & CLOUD) -->
+        <!-- TAB 4: SETTINGS -->
         <div class="ai-tab-pane" id="tab-settings">
-          <div class="ai-card">
-            <h4>🔑 Google Gemini API Key (Rekomendasi Utama)</h4>
-            <p>Langsung terhubung ke Google AI Studio. <b>100% Gratis</b>, super cepat (&lt;1 detik), dan <b>bebas pemblokiran ISP di Indonesia</b>. Kunci tersimpan aman di memori perangkat ini (tidak di-upload ke GitHub).</p>
+          <form class="ai-card" id="aiSettingsForm">
             <div class="ai-field-group" style="margin-bottom:12px;">
-              <label>Gemini API Key (Google AI Studio)</label>
+              <label for="aiApiKeyInput">Gemini API Key</label>
               <div style="display:flex;gap:6px;">
-                <input type="password" id="aiApiKeyInput" placeholder="Tempelkan API Key (AIzaSy... atau AQ.Ab...)" style="flex:1;" />
+                <input type="password" id="aiApiKeyInput" aria-describedby="aiApiKeyHelp" style="flex:1;" />
                 <button type="button" id="aiToggleKeyVis" class="zoom-page-btn" style="padding:0 10px;" title="Lihat/Sembunyikan">👁️</button>
               </div>
-              <small style="color:#64748b;font-size:11px;">Kunci resmi Google AI Studio (berawalan AIzaSy... atau AQ.Ab...). Dapatkan gratis di <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:#2563eb;text-decoration:underline;">aistudio.google.com</a></small>
+              <small id="aiApiKeyHelp" style="color:#64748b;font-size:11px;">Silakan hubungi pengembang untuk mendapatkan kode API.</small>
             </div>
 
-            <hr style="border:0;border-top:1px dashed #cbd5e1;margin:16px 0;">
-
-            <h4>☁️ Atau Gunakan Cloudflare Worker (Opsional)</h4>
-            <p style="margin-bottom:8px;">Gunakan jika Anda memiliki domain Worker yang aktif (opsional).</p>
-            <div class="ai-field-group" style="margin-bottom:12px;">
-              <label>Worker URL</label>
-              <input type="url" id="aiWorkerUrlInput" placeholder="https://survei-ai.subdomain.workers.dev" />
-            </div>
-
-            <button type="button" class="ai-btn-primary" id="aiSaveSettingsBtn">💾 Simpan & Uji Koneksi</button>
-            <div id="aiTestResult" style="margin-top:12px;font-size:12px;"></div>
-          </div>
+            <button type="submit" class="ai-btn-primary" id="aiSaveSettingsBtn">💾 Simpan & Uji Koneksi</button>
+            <div id="aiTestResult" role="status" style="margin-top:12px;font-size:12px;"></div>
+          </form>
         </div>
       </div>
     </div>
@@ -693,12 +678,10 @@
     const pill = modal.querySelector('#aiStatusPill');
     const text = modal.querySelector('#aiStatusText');
     const keyInput = modal.querySelector('#aiApiKeyInput');
-    const urlInput = modal.querySelector('#aiWorkerUrlInput');
     const apiKey = getApiKey();
     const workerUrl = getWorkerUrl();
 
     if (keyInput) keyInput.value = apiKey;
-    if (urlInput) urlInput.value = workerUrl;
 
     if (!apiKey && !workerUrl) {
       pill.className = 'ai-status-indicator offline';
@@ -720,55 +703,35 @@
   }
 
   // Save & Test Settings
-  modal.querySelector('#aiSaveSettingsBtn')?.addEventListener('click', async () => {
-    const keyInput = modal.querySelector('#aiApiKeyInput');
-    const urlInput = modal.querySelector('#aiWorkerUrlInput');
-    const resultDiv = modal.querySelector('#aiTestResult');
-    const keyVal = keyInput.value.trim();
-    let urlVal = urlInput.value.trim().replace(/\/+$/, '');
+  modal.querySelector('#aiSettingsForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const settings = event.currentTarget;
+    const result = settings.querySelector('#aiTestResult');
+    const saveButton = settings.querySelector('#aiSaveSettingsBtn');
+    const apiKey = settings.querySelector('#aiApiKeyInput').value.trim();
 
-    if (!keyVal && !urlVal) {
-      resultDiv.innerHTML = '<span style="color:#dc2626;font-weight:700;">Silakan masukkan Gemini API Key atau URL Cloudflare Worker.</span>';
+    if (saveButton.disabled) return;
+    if (!apiKey) {
+      result.style.color = '#dc2626';
+      result.textContent = 'Silakan masukkan Gemini API Key.';
       return;
     }
 
-    // 1. If API Key provided, test Gemini directly
-    if (keyVal) {
-      resultDiv.innerHTML = '<span style="color:#2563eb;">Menguji koneksi langsung ke Google Gemini API...</span>';
-      try {
-        const testRes = await directCallGemini(keyVal, '', 'Ping test. Jawab singkat: OK', { maxTokens: 10 });
-        if (testRes) {
-          setApiKey(keyVal);
-          if (urlVal) setWorkerUrl(urlVal);
-          resultDiv.innerHTML = '<span style="color:#16a34a;font-weight:700;">✓ Berhasil terhubung ke Google Gemini AI! Status: Online & Aktif.</span>';
-          checkConnectionStatus();
-          return;
-        }
-      } catch (err) {
-        resultDiv.innerHTML = `<span style="color:#dc2626;font-weight:700;">Gagal menghubungkan Gemini API Key: ${err.message}. Periksa kembali kunci API Anda.</span>`;
-        return;
-      }
-    }
-
-    // 2. If only Worker URL provided, test Worker
-    if (urlVal) {
-      if (!/^https?:\/\//i.test(urlVal)) {
-        urlVal = 'https://' + urlVal;
-        urlInput.value = urlVal;
-      }
-      resultDiv.innerHTML = '<span style="color:#2563eb;">Menguji koneksi ke ' + urlVal + '...</span>';
-      try {
-        const res = await fetch(urlVal + '/', { method: 'GET', mode: 'cors' });
-        if (res.ok) {
-          setWorkerUrl(urlVal);
-          resultDiv.innerHTML = '<span style="color:#16a34a;font-weight:700;">✓ Berhasil terhubung ke Cloudflare Worker! Status: Online</span>';
-          checkConnectionStatus();
-        } else {
-          resultDiv.innerHTML = `<span style="color:#dc2626;">Worker merespons status ${res.status}.</span>`;
-        }
-      } catch (err) {
-        resultDiv.innerHTML = `<span style="color:#dc2626;">Gagal menghubungi Worker: ${err.message}. Di Indonesia, domain *.workers.dev sering diblokir ISP. Disarankan memasukkan Gemini API Key langsung di atas.</span>`;
-      }
+    saveButton.disabled = true;
+    result.style.color = '#2563eb';
+    result.textContent = 'Menguji koneksi ke Google Gemini…';
+    try {
+      const response = await directCallGemini(apiKey, '', 'Ping test. Jawab singkat: OK', { maxTokens: 10 });
+      if (!response.trim()) throw new Error('Google Gemini tidak mengirim jawaban.');
+      setApiKey(apiKey);
+      result.style.color = '#16a34a';
+      result.textContent = '✓ Berhasil terhubung ke Google Gemini.';
+      checkConnectionStatus();
+    } catch (err) {
+      result.style.color = '#dc2626';
+      result.textContent = `Gagal menghubungkan Gemini API Key: ${err.message}`;
+    } finally {
+      saveButton.disabled = false;
     }
   });
 

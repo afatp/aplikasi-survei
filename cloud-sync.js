@@ -15,156 +15,6 @@
     LAST_SYNC: 'survei_gdrive_last_sync'
   };
 
-  const SCRIPT_SOURCE_CODE = `// ========================================================
-// SCRIPT SINKRONISASI OTOMATIS SURVEI LAPANGAN GOOGLE DRIVE
-// ========================================================
-const FOLDER_NAME = "Data Survei Lapangan";
-let requestStartedAt = Date.now();
-
-function getOrCreateFolder() {
-  const folders = DriveApp.getFoldersByName(FOLDER_NAME);
-  if (folders.hasNext()) return folders.next();
-  return DriveApp.createFolder(FOLDER_NAME);
-}
-
-function clearListCache() {
-  try { CacheService.getScriptCache().remove('survey-list-v3'); } catch (_) {}
-}
-
-function doPost(e) {
-  requestStartedAt = Date.now();
-  try {
-    const rawData = e.postData.contents;
-    const payload = JSON.parse(rawData);
-    // ----- DELETE ACTION -----
-    if (payload.action === 'delete') {
-      try {
-        if (payload.fileId) {
-          const file = DriveApp.getFileById(payload.fileId);
-          file.setTrashed(true);
-          clearListCache();
-          return jsonResponse({ status: 'success', message: 'File dihapus' });
-        } else if (payload.fileName) {
-          const files = getOrCreateFolder().getFilesByName(payload.fileName);
-          let count = 0;
-          while (files.hasNext()) {
-            files.next().setTrashed(true);
-            clearListCache();
-            count++;
-          }
-          return jsonResponse({ status: 'success', message: count > 0 ? 'File dihapus' : 'File tidak ditemukan' });
-        }
-        return jsonResponse({ status: 'error', message: 'fileId atau fileName tidak disertakan' });
-      } catch (e) {
-        return jsonResponse({ status: 'error', message: 'File tidak ditemukan atau tidak dapat dihapus: ' + e.toString() });
-      }
-    }
-
-    // ----- SAVE ACTION -----
-    const formType = payload.type || 'survei';
-    const project = payload.project;
-    if (!project || !project.id) return jsonResponse({ status: 'error', message: 'Data proyek tidak lengkap' });
-
-    const fileName = formType + '_' + project.id + '.json';
-    const fileContent = JSON.stringify(project, null, 2);
-
-    const files = getOrCreateFolder().getFilesByName(fileName);
-    let savedFile;
-    if (files.hasNext()) {
-      savedFile = files.next();
-      savedFile.setContent(fileContent);
-    } else {
-      savedFile = getOrCreateFolder().createFile(fileName, fileContent, MimeType.PLAIN_TEXT);
-    }
-    // Metadata ringkas: daftar tidak perlu membaca isi formulir/sketsa.
-    savedFile.setDescription(JSON.stringify({ surveyIndex: 1, id: project.id, name: project.name || project.id }));
-    clearListCache();
-
-    return jsonResponse({
-      status: 'success',
-      message: 'Tersimpan di Google Drive',
-      projectId: project.id,
-      fileName: fileName,
-      updatedAt: new Date().toISOString()
-    });
-  } catch (err) {
-    return jsonResponse({ status: 'error', message: err.toString() });
-  }
-}
-
-function doGet(e) {
-  requestStartedAt = Date.now();
-  try {
-    const params = (e && e.parameter) || {};
-    if (params.action === 'ping') {
-      return jsonResponse({ status: 'success', apiVersion: 3 });
-    }
-    // Cache singkat mempercepat daftar, termasuk berkas lama tanpa indeks.
-    const cacheable = params.action === 'list' && !params.type;
-    if (cacheable && params.refresh !== '1') {
-      try {
-        const cached = CacheService.getScriptCache().get('survey-list-v3');
-        if (cached) return jsonResponse(JSON.parse(cached));
-      } catch (_) {}
-    }
-    const folder = getOrCreateFolder();
-    // Cari langsung berkas yang dipilih, bukan membaca semua proyek.
-    const files = params.action === 'get'
-      ? folder.getFilesByName(params.type + '_' + params.projectId + '.json')
-      : folder.getFiles();
-    const projects = [];
-
-    while (files.hasNext()) {
-      const file = files.next();
-      if (file.getName().endsWith('.json')) {
-        if (params.type && !file.getName().startsWith(params.type + '_')) continue;
-        try {
-          let content;
-          if (params.action === 'list') {
-            let index;
-            try { index = JSON.parse(file.getDescription()); } catch (_) {}
-            if (index && index.surveyIndex === 1 && index.id) {
-              content = { id: index.id, name: index.name };
-            } else {
-              // Berkas lama tetap kompatibel tanpa mengubah data Drive saat GET.
-              const project = JSON.parse(file.getBlob().getDataAsString());
-              content = { id: project.id, name: project.name };
-            }
-          } else {
-            content = JSON.parse(file.getBlob().getDataAsString());
-          }
-          projects.push({
-            fileName: file.getName(),
-            fileId: file.getId(),
-            lastModified: file.getLastUpdated().toISOString(),
-            data: content
-          });
-        } catch (e) {}
-      }
-    }
-
-    const result = { status: 'success', apiVersion: 3, count: projects.length, projects: projects };
-    if (cacheable) {
-      try {
-        const encoded = JSON.stringify(result);
-        // Batas CacheService 100 KB; lewati cache jika ringkasan terlalu besar.
-        if (Utilities.newBlob(encoded).getBytes().length < 90000) {
-          CacheService.getScriptCache().put('survey-list-v3', encoded, 60);
-        }
-      } catch (_) {}
-    }
-    return jsonResponse(result);
-  } catch (err) {
-    return jsonResponse({ status: 'error', message: err.toString() });
-  }
-}
-
-function jsonResponse(data) {
-  data.serverMs = Date.now() - requestStartedAt;
-  return ContentService.createTextOutput(JSON.stringify(data))
-    .setMimeType(ContentService.MimeType.JSON);
-}`;
-
   let currentType = 'survei'; // 'air' | 'udara' | 'portal'
   let isFlushingQueue = false;
 
@@ -491,7 +341,7 @@ function jsonResponse(data) {
     if (!res || res.status !== 'success') {
       const msg = res?.message || '';
       if (msg.toLowerCase().includes('data proyek tidak lengkap')) {
-        throw new Error('Google Apps Script Anda masih versi lama (belum ada fitur delete). Silakan buka menu ☁️ Sinkron Google Drive > "Panduan & Salin Kode", salin skrip terbaru ke script.google.com, lalu klik Deploy > Manage Deployments > Edit > Version: New Version > Deploy.');
+        throw new Error('Perbarui deployment Google Apps Script untuk mengaktifkan fitur hapus proyek.');
       }
       throw new Error(msg || 'Gagal menghapus proyek dari Drive');
     }
@@ -666,7 +516,7 @@ function jsonResponse(data) {
       if (banner) {
         banner.textContent = remoteListCache && remoteListCache.apiVersion >= 3
           ? 'Daftar dapat tersimpan sementara hingga 60 detik. Tekan Refresh untuk mengambil perubahan terbaru.'
-          : 'Apps Script belum versi terbaru. Perbarui deployment Google melalui Panduan & Salin Kode agar pemuatan lebih cepat. Publish lingkungan cloud tidak memperbarui Apps Script.';
+          : 'Perbarui deployment Google Apps Script agar daftar proyek dimuat lebih cepat.';
       }
       renderProjectList();
       if (lastDriveTiming && lastDriveTiming.action === 'list') showDriveTiming();
@@ -896,9 +746,6 @@ function jsonResponse(data) {
               <label for="cloudScriptUrlInput">🔗 URL Aplikasi Web Google Apps Script:</label>
               <input type="url" id="cloudScriptUrlInput" class="cloud-url-input" 
                 placeholder="https://script.google.com/macros/s/AKfycb.../exec" spellcheck="false" autocomplete="off" />
-              <div style="font-size:11px;color:#64748b;margin-top:2px;">
-                URL ini didapat setelah men-deploy skrip di Google Drive Anda (Langkah 5 di panduan).
-              </div>
             </div>
 
             <div class="cloud-actions-row" style="margin-top:12px;">
@@ -932,37 +779,11 @@ function jsonResponse(data) {
               </label>
             </div>
           </div>
-
-          <!-- Quick Guide / Script Code Accordion -->
-          <div class="cloud-accordion" id="cloudScriptGuideAccordion">
-            <div class="cloud-accordion-header" id="cloudAccordionToggle">
-              <span>📖 Panduan & Salin Kode Google Apps Script</span>
-              <span id="cloudAccordionArrow">▼</span>
-            </div>
-            <div class="cloud-accordion-content">
-              <ol>
-                <li>Untuk memperbarui koneksi yang sudah ada, buka proyek di <b>script.google.com</b> yang digunakan URL saat ini. Ganti kode, lalu pilih <b>Deploy → Manage deployments → Edit → New version → Deploy</b>. URL tetap sama. Pembaruan ini mempercepat tes koneksi, daftar, dan penarikan proyek serta mendukung hapus.</li>
-                <li>Untuk koneksi baru, buka <b>script.google.com</b> lalu buat <b>Proyek Baru</b>.</li>
-                <li>Hapus kode bawaan, lalu salin dan tempel kode script di bawah ini.</li>
-                <li>Klik tombol <b>Terapkan (Deploy)</b> ➔ <b>Penerapan Baru (New Deployment)</b>.</li>
-                <li>Pilih jenis <b>Aplikasi Web (Web App)</b>, atur <i>Akses</i>: <b>Siapa saja (Anyone)</b>.</li>
-                <li>Berikan izin akses (Authorize), lalu salin URL yang dihasilkan dan tempelkan ke kolom URL di atas.</li>
-              </ol>
-              <button type="button" class="cloud-btn cloud-btn-outline" id="cloudCopyScriptBtn" style="width:100%;margin-bottom:6px;">
-                📋 Salin Kode Google Apps Script
-              </button>
-              <div class="cloud-code-block" id="cloudCodeDisplay"></div>
-            </div>
-          </div>
         </div>
       </div>
     `;
 
     document.body.appendChild(overlay);
-
-    // Populate code display
-    const codeBlock = overlay.querySelector('#cloudCodeDisplay');
-    if (codeBlock) codeBlock.textContent = SCRIPT_SOURCE_CODE;
 
     // Events
     overlay.querySelector('#cloudModalCloseBtn').addEventListener('click', closeModal);
@@ -1061,23 +882,6 @@ function jsonResponse(data) {
     // Pull All — sekarang buka modal daftar proyek
     overlay.querySelector('#cloudPullAllBtn').addEventListener('click', async () => {
       openProjectModal();
-    });
-
-    // Accordion Toggle
-    const acc = overlay.querySelector('#cloudScriptGuideAccordion');
-    overlay.querySelector('#cloudAccordionToggle').addEventListener('click', () => {
-      acc.classList.toggle('is-open');
-      const arrow = overlay.querySelector('#cloudAccordionArrow');
-      if (arrow) arrow.textContent = acc.classList.contains('is-open') ? '▲' : '▼';
-    });
-
-    // Copy Script Button
-    overlay.querySelector('#cloudCopyScriptBtn').addEventListener('click', () => {
-      navigator.clipboard.writeText(SCRIPT_SOURCE_CODE).then(() => {
-        showToast('📋 Kode script disalin ke clipboard!', 'success');
-      }).catch(() => {
-        alert('Gagal menyalin otomatis. Silakan salin teks di dalam kotak secara manual.');
-      });
     });
 
     return overlay;

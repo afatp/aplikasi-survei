@@ -19,4 +19,4 @@ Gunakan URL deployment `/exec` untuk koneksi aplikasi, bukan tautan editor `/edi
 
 Kode ini menggunakan folder **Data Survei Lapangan** pada akun yang menjalankan deployment. Tidak memerlukan API key atau Advanced Drive Service.
 
-Berkas ini sama dengan kode yang tersedia pada menu **Panduan & Salin Kode** aplikasi. Pengujian lokal memakai simulasi layanan Google; deployment dan kecepatan pada akun Google perlu diperiksa setelah pemasangan. Menjalankan `doGet` dari editor tanpa parameter akan membaca seluruh data; gunakan URL `?action=ping` untuk tes ringan.
+Pengujian lokal memakai simulasi layanan Google; deployment dan kecepatan pada akun Google perlu diperiksa setelah pemasangan. Menjalankan `doGet` dari editor tanpa parameter akan membaca seluruh data; gunakan URL `?action=ping` untuk tes ringan.

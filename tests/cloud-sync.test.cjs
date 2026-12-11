@@ -3,9 +3,7 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const fs = require('node:fs');
 const source = fs.readFileSync(require('node:path').join(__dirname, '../cloud-sync.js'), 'utf8');
-const embeddedScript = source.match(/const SCRIPT_SOURCE_CODE = `([\s\S]*?)`;/)[1];
 const script = fs.readFileSync(require('node:path').join(__dirname, '../google-apps-script/Code.gs'), 'utf8').trimEnd();
-assert.equal(script, embeddedScript, 'Code.gs harus sama dengan kode pada menu Salin Kode');
 function server(files = []) {
   let reads = 0;
   const cache = new Map();
