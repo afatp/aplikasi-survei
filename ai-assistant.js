@@ -66,6 +66,7 @@
           <div class="ai-card">
             <h4>⚡ Proyeksi 24 Jam Terintegrasi Data Lapangan</h4>
             <p style="margin-bottom:12px;">AI melengkapi data 24 jam dengan <b>menyesuaikan data riil</b> yang sudah Anda catat di lapangan. Jam yang sudah diisi akan dikunci/dipertahankan, dan AI hanya melengkapi jam yang masih kosong secara ilmiah (meteorologi diurnal, tekanan, laju alir stabil, RH%, arah & kecepatan angin, cuaca).</p>
+            <p style="margin-bottom:12px;">Untuk acuan cuaca di lokasi survei, lihat <a href="https://www.bmkg.go.id/cuaca/prakiraan-cuaca" target="_blank" rel="noopener noreferrer">prakiraan cuaca terbaru dari BMKG</a>.</p>
             
             <!-- Banner Deteksi Form Real Data -->
             <div id="aiRealDataBanner" class="ai-banner-realdata">

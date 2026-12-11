@@ -1,4 +1,4 @@
-const CACHE = 'survei-lapangan-v30';
+const CACHE = 'survei-lapangan-v31';
 const FILES = [
   './',
   './index.html',
