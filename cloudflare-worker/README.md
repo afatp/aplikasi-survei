@@ -39,6 +39,6 @@ Worker ini berfungsi sebagai jembatan aman antara aplikasi survei di HP/Laptop d
 ## Langkah 4: Masukkan URL Worker ke Aplikasi
 1. Di halaman Worker Cloudflare, salin URL worker Anda (formatnya seperti: `https://survei-ai.<subdomain>.workers.dev`).
 2. Buka aplikasi survei (`index.html`, `udara.html`, atau `air.html`).
-3. Ketuk tombol **✨ Asisten AI** -> pilih tab **⚙️ Pengaturan**.
+3. Ketuk tombol **Daus AI** -> pilih tab **⚙️ Pengaturan**.
 4. Tempelkan URL worker Anda lalu klik **Simpan & Uji Koneksi**.
 5. Selesai! Semua fitur AI (Proyeksi 24 Jam, Isi Form Otomatis, dan Chat AI) langsung aktif untuk semua pengguna.

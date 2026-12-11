@@ -29,20 +29,20 @@
   fab.type = 'button';
   fab.className = 'ai-fab-btn';
   fab.id = 'openAiAssistantBtn';
-  fab.title = 'Buka Asisten AI Gemini';
-  fab.innerHTML = `<span class="ai-sparkle-icon">✨</span><span>Asisten AI</span>`;
+  fab.title = 'Buka Daus AI';
+  fab.innerHTML = `<span class="ai-letter-icon" aria-hidden="true">F</span><span>Daus AI</span>`;
   document.body.appendChild(fab);
 
   const modal = document.createElement('div');
   modal.className = 'ai-modal-overlay';
   modal.id = 'aiModalOverlay';
   modal.innerHTML = `
-    <div class="ai-modal-card" role="dialog" aria-modal="true" aria-label="Asisten AI Gemini">
+    <div class="ai-modal-card" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
       <div class="ai-modal-header">
         <div class="ai-header-brand">
-          <div class="ai-header-badge">✨</div>
+          <span class="ai-letter-icon ai-header-badge" aria-hidden="true">F</span>
           <div class="ai-header-title">
-            <h3>Asisten AI Lapangan</h3>
+            <h3 id="aiModalTitle">Daus AI</h3>
             <p>Didukung Google Gemini AI</p>
           </div>
         </div>
@@ -199,7 +199,7 @@
         <div class="ai-tab-pane" id="tab-chat">
           <div class="ai-chat-box" id="aiChatBox">
             <div class="ai-msg assistant">
-              Halo! Saya Asisten AI Laboratorindo Alam Bestari. Anda bisa bertanya tentang SOP sampling, metode pengawetan sampel, perhitungan debit, atau meminta saya melengkapi bagian tertentu dari form. Ada yang bisa saya bantu?
+              Halo! Saya Daus AI, asisten Laboratorindo Alam Bestari. Anda bisa bertanya tentang SOP sampling, metode pengawetan sampel, perhitungan debit, atau meminta saya melengkapi bagian tertentu dari form. Ada yang bisa saya bantu?
             </div>
           </div>
           <div class="ai-chat-input-row">
@@ -994,7 +994,7 @@ ${userInstruction ? `INSTRUKSI TAMBAHAN PETUGAS LAPANGAN: ${userInstruction}` : 
   // Direct Chat
   async function directChat(apiKey, body) {
     const { message = '', context = {} } = body;
-    const systemPrompt = `Anda adalah "LabBestari AI", Asisten Cerdas Lapangan untuk PT LABORATORINDO ALAM BESTARI.
+    const systemPrompt = `Anda adalah "Daus AI", Asisten Cerdas Lapangan untuk PT LABORATORINDO ALAM BESTARI.
 Anda terintegrasi langsung di aplikasi survei (Air FSOP-10.3.1 & Udara Ambien FSOP-10.3.3).
 Jawab pertanyaan seputar sampling lingkungan, baku mutu, rumus debit, atau bantu lengkapi data form secara ramah, profesional, dan dalam bahasa Indonesia.
 Jika diminta memperbarui data form, cantumkan blok:

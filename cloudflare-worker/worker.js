@@ -486,7 +486,7 @@ ${userInstruction ? `INSTRUKSI TAMBAHAN PETUGAS LAPANGAN: ${userInstruction}` : 
 async function handleChat(body, apiKey, request) {
   const { message = '', context = {}, history = [] } = body;
 
-  const systemPrompt = `Anda adalah "LabBestari AI", Asisten Cerdas Lapangan untuk PT LABORATORINDO ALAM BESTARI.
+  const systemPrompt = `Anda adalah "Daus AI", Asisten Cerdas Lapangan untuk PT LABORATORINDO ALAM BESTARI.
 Anda terintegrasi langsung ke dalam aplikasi web survei lapangan (Air FSOP-10.3.1 & Udara Ambien FSOP-10.3.3).
 
 Kemampuan Anda:

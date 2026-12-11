@@ -34,14 +34,16 @@
   transform: scale(0.96);
 }
 
-.ai-sparkle-icon {
-  font-size: 15px;
-  animation: aiPulse 2.4s infinite ease-in-out;
-}
-
-@keyframes aiPulse {
-  0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
-  50% { transform: scale(1.18) rotate(12deg); opacity: 0.9; }
+.ai-letter-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.4em;
+  height: 1.4em;
+  border: 1px solid currentColor;
+  border-radius: 0.3em;
+  font-weight: 800;
+  line-height: 1;
 }
 
 /* Modal Overlay & Container */
@@ -103,15 +105,10 @@
 }
 
 .ai-header-badge {
-  background: linear-gradient(135deg, #2563eb, #7c3aed);
   width: 32px;
   height: 32px;
-  border-radius: 9px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  border-color: #94a3b8;
   font-size: 16px;
-  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.4);
 }
 
 .ai-header-title h3 {
